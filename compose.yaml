@@ -1,0 +1,22 @@
+name: home-vpn-redshield
+
+services:
+  gluetun:
+    image: ghcr.io/qdm12/gluetun:v3.41.3
+    container_name: home-vpn
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      FIREWALL: "on"
+    volumes:
+      - type: bind
+        source: ${REDSHIELD_WIREGUARD_CONFIG:-./secrets/wg0.conf}
+        target: /gluetun/wireguard/wg0.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: unless-stopped
